@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Endereço</title>
+    <link rel="stylesheet" href="endereço.css">
+    <style>
+        
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="left-section">
+            <h1>ENDEREÇO</h1>
+            <form id="endereco-form">
+                <div class="input-group">
+                    <label for="rua">Rua:</label>
+                    <input type="text" id="rua" name="rua">
+                </div>
+                <div class="input-group">
+                    <label for="numero">Número:</label>
+                    <input type="text" id="numero" name="numero">
+                </div>
+                <div class="input-group">
+                    <label for="complemento">Complemento:</label>
+                    <input type="text" id="complemento" name="complemento">
+                </div>
+                <div class="input-group">
+                    <label for="telefone">Telefone:</label>
+                    <input type="text" id="telefone" name="telefone">
+                </div>
+                </form>
+            <div class="input-group">
+                <img src="loja.png" alt="Ícone loja" style="width: 90px; height: 90px; margin-top: 30px;">
+            </div>
+        </div>
+        <div class="right-section">
+            <div class="order-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rua</th>
+                            <th>Número</th>
+                            <th>Complemento</th>
+                            <th>Telefone</th>
+                        </tr>
+                    </thead>
+                    <tbody id="enderecos-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-section buttons-row">
+        <div class="button-container">
+            <button type="button" class="button" id="salvar-endereco">INSERIR</button>
+            <button type="button" class="button" id="remover-endereco">REMOVER</button>
+            <button type="button" class="button" id="editar-endereco">EDITAR</button>
+            <a href="../Pagamento/Pagamento.html" class="button AVANÇAR">AVANÇAR</a>
+            
+        </div>
+    </div>
+
+    <script>
+        let enderecoIdParaEditar = null;
+        let linhaSelecionada = null;
+        const tabelaEnderecosBody = document.getElementById('enderecos-tbody');
+        const removerEnderecoBotao = document.getElementById('remover-endereco');
+        const editarEnderecoBotao = document.getElementById('editar-endereco');
+        const salvarEnderecoBotao = document.getElementById('salvar-endereco'); // Seleciona o botão
+        const enderecoForm = document.getElementById('endereco-form');
+
+        async function buscarEnderecos() {
+            try {
+                const resposta = await fetch('http://localhost:3000/enderecos');
+                if (!resposta.ok) {
+                    throw new Error(`Erro ao buscar endereços: ${resposta.status}`);
+                }
+                const enderecos = await resposta.json();
+                atualizarTabela(enderecos);
+            } catch (erro) {
+                console.error('Erro:', erro);
+                alert('Erro ao buscar endereços.');
+            }
+        }
+
+        function atualizarTabela(enderecos) {
+            tabelaEnderecosBody.innerHTML = '';
+            enderecos.forEach(endereco => {
+                const linha = tabelaEnderecosBody.insertRow();
+                linha.dataset.id = endereco.id;
+                linha.insertCell().textContent = endereco.rua;
+                linha.insertCell().textContent = endereco.numero;
+                linha.insertCell().textContent = endereco.complemento || '';
+                linha.insertCell().textContent = endereco.telefone;
+                linha.addEventListener('click', () => selecionarLinha(linha, endereco));
+            });
+        }
+
+        function selecionarLinha(linha, endereco) {
+            if (linhaSelecionada) {
+                linhaSelecionada.classList.remove('selected-row');
+            }
+            linha.classList.add('selected-row');
+            linhaSelecionada = linha;
+            enderecoIdParaEditar = endereco.id;
+            document.getElementById('rua').value = endereco.rua;
+            document.getElementById('numero').value = endereco.numero;
+            document.getElementById('complemento').value = endereco.complemento || '';
+            document.getElementById('telefone').value = endereco.telefone;
+        }
+
+        // Buscar endereços ao carregar a página
+        buscarEnderecos();
+
+        // Função que lida com a submissão (adicionar/editar)
+        async function handleEnderecoSubmission(event) {
+            // Previne o comportamento padrão de submit se for um evento de formulário
+            if (event && event.preventDefault) {
+                event.preventDefault();
+            }
+
+            const rua = document.getElementById('rua').value;
+            const numero = document.getElementById('numero').value;
+            const complemento = document.getElementById('complemento').value;
+            const telefone = document.getElementById('telefone').value;
+            const enderecoData = { rua, numero, complemento, telefone };
+            const method = enderecoIdParaEditar ? 'PUT' : 'POST';
+            const url = enderecoIdParaEditar ? `http://localhost:3000/enderecos/${enderecoIdParaEditar}` : 'http://localhost:3000/enderecos';
+
+            try {
+                const resposta = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(enderecoData)
+                });
+
+                if (!resposta.ok) {
+                    const errorDetails = await resposta.json();
+                    throw new Error(`Erro ao ${method === 'PUT' ? 'atualizar' : 'adicionar'} endereço: ${resposta.status} - ${errorDetails.message || 'Detalhes não disponíveis'}`);
+                }
+
+                await buscarEnderecos();
+                enderecoForm.reset();
+                enderecoIdParaEditar = null;
+                salvarEnderecoBotao.textContent = 'INSERIR'; // Resetar texto do botão
+                if (linhaSelecionada) {
+                    linhaSelecionada.classList.remove('selected-row');
+                    linhaSelecionada = null;
+                }
+                alert(`Endereço ${method === 'PUT' ? 'atualizado' : 'adicionado'} com sucesso!`);
+
+            } catch (erro) {
+                console.error('Erro:', erro);
+                alert(`Erro ao ${method === 'PUT' ? 'atualizar' : 'adicionar'} o endereço.`);
+            }
+        }
+
+        // Associa a função handleEnderecoSubmission ao evento de submit do formulário
+        enderecoForm.addEventListener('submit', handleEnderecoSubmission);
+        // Associa a função handleEnderecoSubmission ao clique do botão INSERIR
+        salvarEnderecoBotao.addEventListener('click', handleEnderecoSubmission);
+
+
+        removerEnderecoBotao.addEventListener('click', async () => {
+            if (!linhaSelecionada) {
+                alert('Por favor, selecione um endereço para remover.');
+                return;
+            }
+
+            const idParaRemover = linhaSelecionada.dataset.id;
+
+            try {
+                const resposta = await fetch(`http://localhost:3000/enderecos/${idParaRemover}`, {
+                    method: 'DELETE'
+                });
+
+                if (!resposta.ok) {
+                    const errorDetails = await resposta.json();
+                    throw new Error(`Erro ao remover endereço: ${resposta.status} - ${errorDetails.message || 'Detalhes não disponíveis'}`);
+                }
+
+                await buscarEnderecos();
+                linhaSelecionada.classList.remove('selected-row');
+                linhaSelecionada = null;
+                alert('Endereço removido com sucesso!');
+            } catch (erro) {
+                console.error('Erro:', erro);
+                alert('Erro ao remover o endereço.');
+            }
+        });
+
+        editarEnderecoBotao.addEventListener('click', () => {
+            if (!linhaSelecionada) {
+                alert('Por favor, selecione um endereço para editar.');
+                return;
+            }
+            salvarEnderecoBotao.textContent = 'SALVAR EDIÇÃO';
+        });
+    </script>
+</body>
+</html>

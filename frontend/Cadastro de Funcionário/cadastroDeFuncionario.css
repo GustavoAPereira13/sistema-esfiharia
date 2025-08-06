@@ -1,0 +1,174 @@
+/* styles.css */
+
+@font-face {
+    font-family: 'Tan Pearl';
+    src: url('TanPearl-Regular.ttf') format('truetype'); /* Substitua pelo caminho real da fonte */
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: '29LT Riwaya Informal';
+    src: url('29LT Riwaya Informal Regular.ttf') format('truetype'); /* Substitua pelo caminho real da fonte */
+    font-weight: normal;
+    font-style: normal;
+}
+
+body {
+    background-color: #d6d0b7;
+    font-family: '29LT Riwaya Informal', sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Garante que o body ocupe pelo menos a altura da tela */
+}
+
+.page-container {
+    background-color: #d6d0b7;
+    border-radius: 10px;
+    /*box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);*/
+    display: flex;
+    padding: 30px;
+    margin: 20px; /* Adiciona margem ao redor da seção principal */
+    flex-grow: 1; /* Permite que esta seção cresça para ocupar o espaço disponível */
+}
+
+.left-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-right:10px; /* Espaço entre as seções */
+}
+
+h1 {
+    font-family: 'Tan Pearl', ;
+    font-size: 6em;
+    color: #000000;
+    margin-bottom:40px;
+    padding-top: 3px;
+}
+
+.input-group {
+    display: flex;
+    align-items: center; /* Mantém o alinhamento vertical */
+    margin-bottom: 15px;
+    width: 300px;
+}
+
+.input-group label {
+    margin-right: 10px; /* Agora a margem fica à direita da label */
+    color: #000000;
+    /*width: auto; /* Ajusta a largura da label ao conteúdo */
+    font-size: 20px;
+}
+
+.input-group input[type="text"] {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    font-size: 1em;
+    flex-grow: 1; /* Permite que o input cresça */
+    text-align: left; /* Alinha o texto digitado à esquerda (padrão) */
+}
+
+
+.right-section {
+    flex-grow: 1; /* Permite que a tabela cresça para ocupar o espaço restante */
+    display: flex;
+    justify-content: flex-end; /* Alinha a tabela à direita */
+
+}
+
+.order-table {
+    width: auto; /* Largura automática para se ajustar ao conteúdo */
+    
+
+}
+
+.order-table table {
+    width: 90%; /* A tabela ocupa a largura do seu container (.order-table) */
+    border-collapse: collapse;
+
+}
+
+.order-table th, .order-table td {
+    border: 2px solid #000000;
+    padding: 25px;
+    text-align: center;
+
+
+}
+
+.order-table th {
+    background-color: #d6d0b7;
+}
+
+.bottom-section {
+    background-color: #d6d0b7;
+    padding: 20px;
+    border-radius: 10px;
+    /*box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);*/
+    margin: 0 20px 20px 20px; /* Margem inferior e laterais */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.suggestions {
+    text-align: center;
+    margin-bottom: 50px;
+
+}
+
+.suggestions h2 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.suggestion-items {
+    display: flex;
+    gap: 25px;
+    justify-content: center;
+    padding-top: 60px;
+}
+
+.suggestion-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.suggestion-item img {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 5px;
+    
+}
+
+.suggestion-item span {
+    font-size: 0.9em;
+    color: #555;
+}
+
+.button-container {
+    display: flex;
+    gap: 55px;
+    justify-content: center;
+    width: 100%;
+}
+
+.button {
+    background-color: #e49d23;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s ease;
+}
+
+.button:hover {
+    background-color: #d18b12;
+}

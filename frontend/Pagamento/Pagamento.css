@@ -1,0 +1,131 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Playfair Display', serif;
+  background-color: #d8ceb0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 20px;
+  margin-top: -30px;
+}
+
+h1 {
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.especial {
+  margin-left: -120px;
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  gap: 10px;
+}
+
+.input-group2 {
+  display: flex;
+  align-items: center;
+  margin-top: 50px;
+  gap: 10px;
+}
+
+label {
+  font-size: 18px;
+  min-width: 160px;
+}
+
+input {
+  width: 250px;
+  padding: 8px;
+  border: none;
+  border-radius: 15px;
+}
+
+.main-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.left-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.icons {
+  display: flex;
+  gap: 150px;
+  margin-top: 110px;
+}
+
+.icons img {
+  width: 80px;
+  height: 80px;
+}
+
+.tabela {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  margin-top: -150px;
+}
+
+.tabela table {
+  border: 1px solid black;
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 500px;
+  background-color: #d8ceb0;
+}
+
+th, td {
+  border: 1px solid black;
+  padding: 15px;
+  text-align: center;
+}
+
+th {
+  background-color: #d8ceb0;
+  font-weight: bold;
+}
+
+.botoes {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 110px;
+  gap: 20px;
+}
+
+button {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  border-radius: 20px;
+  background-color: #e49c29;
+  font-size: 18px;
+  font-family: 'Playfair Display', serif;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+button:hover {
+  background-color: #c7831d;
+}

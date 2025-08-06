@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pagamento</title>
+    <link rel="stylesheet" href="Pagamento.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
+    <style>
+        .botoes a.btn {
+            display: inline-block; /* Para que o padding e outras propriedades de bloco funcionem */
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            border-radius: 20px;
+            background-color: #e49c29;
+            font-size: 18px;
+            font-family: 'Playfair Display', serif;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-align: center; /* Centralizar o texto dentro do link */
+            text-decoration: none; /* Remover o sublinhado padrão de links */
+            color: black; /* Definir a cor do texto, ajuste se necessário */
+        }
+
+        .botoes a.btn:hover {
+            background-color: #c7831d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pagamento</h1>
+
+        <div class="form">
+            <div class="input-group">
+                <label for="valor">Valor:</label>
+                <input type="text" id="valor" class="especial" />
+            </div>
+            <div class="input-group2">
+                <label for="forma">Forma de pagamento:</label>
+                <input type="text" id="forma" />
+            </div>
+        </div>
+
+        <div class="main-section">
+            <div class="left-section">
+                <div class="icons">
+                    <img src="https://img.icons8.com/ios-filled/100/000000/pix.png" alt="pix" />
+                    <img src="https://img.icons8.com/ios-filled/100/000000/bank-card-back-side.png" alt="cartão" />
+                    <img src="https://img.icons8.com/ios-filled/100/000000/cash-in-hand.png" alt="dinheiro" />
+                </div>
+            </div>
+
+            <div class="tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Valor</th>
+                            <th>Forma de Pagamento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-corpo"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="botoes">
+            <button class="btn btn-success inserir">Inserir</button>
+            <button class="btn btn-warning editar">Editar Pedido/Pagamento</button>
+            <button class="btn btn-danger remover">Remover Pedido</button>
+            <a href="../CONTROLE DE ESTOQUE/CONTROLE DE ESTOQUE codigo.html" class="btn bnt-dark avançar">Avançar</a>
+        </div>
+    </div>
+
+    <script>
+        // Elementos do DOM    JAVASCRIPT
+        const botaoInserir = document.querySelector('.inserir');
+        const tabelaCorpo = document.getElementById('tabela-corpo');
+        const valorInput = document.getElementById('valor');
+        const formaInput = document.getElementById('forma'); // Agora é um input text
+        const botaoEditar = document.querySelector('.editar');
+        const botaoRemover = document.querySelector('.remover');
+        const botaoAvancar = document.querySelector('.avançar'); // Seleciona o link agora
+        let linhaSelecionada = null;
+
+        // Função para buscar e exibir os pagamentos (opcional, para recarregar a tabela após editar/remover)
+        async function carregarPagamentos() {
+            try {
+                const resposta = await fetch('http://localhost:3000/pagamentos');
+                if (!resposta.ok) {
+                    console.error('Erro ao buscar pagamentos:', resposta.status);
+                    return;
+                }
+                const pagamentos = await resposta.json();
+                tabelaCorpo.innerHTML = ''; // Limpa a tabela
+                pagamentos.forEach(pagamento => {
+                    const novaLinha = document.createElement('tr');
+                    novaLinha.dataset.id = pagamento.id;
+                    novaLinha.innerHTML = `<td>${pagamento.valor}</td><td>${pagamento.forma}</td>`;
+                    tabelaCorpo.appendChild(novaLinha);
+                });
+            } catch (erro) {
+                console.error('Erro ao buscar pagamentos:', erro);
+            }
+        }
+
+        // Carregar pagamentos ao carregar a página (opcional)
+        // carregarPagamentos();
+
+        // Botão INSERIR (envia para o backend)
+        botaoInserir.addEventListener('click', async () => {
+            const valor = valorInput.value.trim();
+            const forma = formaInput.value.trim();
+
+            if (valor === '' || forma === '') {
+                alert('Preencha o valor e a forma de pagamento!');
+                return;
+            }
+
+            try {
+                const resposta = await fetch('http://localhost:3000/pagamentos', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ valor: parseFloat(valor), forma })
+                });
+
+                if (!resposta.ok) {
+                    const errorDetails = await resposta.json();
+                    alert(`Erro ao adicionar pagamento: ${resposta.status} - ${errorDetails.message || 'Detalhes não disponíveis'}`);
+                    return;
+                }
+
+                const novoPagamento = await resposta.json();
+                console.log('Pagamento adicionado:', novoPagamento);
+                const novaLinha = document.createElement('tr');
+                novaLinha.dataset.id = novoPagamento.id;
+                novaLinha.innerHTML = `<td>${valor}</td><td>${forma}</td>`;
+                tabelaCorpo.appendChild(novaLinha);
+
+                valorInput.value = '';
+                formaInput.value = '';
+
+            } catch (erro) {
+                console.error('Erro ao enviar pagamento:', erro);
+                alert('Erro ao adicionar pagamento.');
+            }
+        });
+
+        // Clicar em uma linha da tabela para selecionar para edição/remoção
+        tabelaCorpo.addEventListener('click', (event) => {
+            const linha = event.target.closest('tr');
+            if (linha) {
+                linhaSelecionada = linha;
+                valorInput.value = linha.cells[0].textContent;
+                formaInput.value = linha.cells[1].textContent;
+            }
+        });
+
+        // Botão EDITAR (Conecta com o backend)
+        botaoEditar.addEventListener('click', async () => {
+            if (!linhaSelecionada) {
+                alert('Clique em uma linha da tabela antes de editar!');
+                return;
+            }
+
+            const idParaEditar = linhaSelecionada.dataset.id;
+            const novoValor = valorInput.value.trim();
+            const novaForma = formaInput.value.trim();
+
+            if (novoValor === '' || novaForma === '') {
+                alert('Preencha o valor e a forma de pagamento para editar!');
+                return;
+            }
+
+            try {
+                const resposta = await fetch(`http://localhost:3000/pagamentos/${idParaEditar}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ valor: parseFloat(novoValor), forma: novaForma })
+                });
+
+                if (!resposta.ok) {
+                    const errorDetails = await resposta.json();
+                    alert(`Erro ao editar pagamento: ${resposta.status} - ${errorDetails.message || 'Detalhes não disponíveis'}`);
+                    return;
+                }
+
+                const pagamentoAtualizado = await resposta.json();
+                console.log('Pagamento atualizado:', pagamentoAtualizado);
+                linhaSelecionada.cells[0].textContent = novoValor;
+                linhaSelecionada.cells[1].textContent = novaForma;
+
+                linhaSelecionada = null;
+                valorInput.value = '';
+                formaInput.value = '';
+               
+
+            } catch (erro) {
+                console.error('Erro ao editar pagamento:', erro);
+                alert('Erro ao editar o pagamento.');
+            }
+        });
+
+        // Botão Remover (Conecta com o backend)
+        botaoRemover.addEventListener('click', async () => {
+            if (!linhaSelecionada) {
+                alert('Clique em uma linha da tabela antes de remover!');
+                return;
+            }
+
+            const idParaRemover = linhaSelecionada.dataset.id;
+
+            if (idParaRemover) {
+                try {
+                    const resposta = await fetch(`http://localhost:3000/pagamentos/${idParaRemover}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (!resposta.ok) {
+                        alert('Erro ao remover o pagamento.');
+                        return;
+                    }
+
+                    linhaSelecionada.remove();
+                    linhaSelecionada = null;
+                    valorInput.value = '';
+                    formaInput.value = '';
+                  
+
+                } catch (erro) {
+                    console.error('Erro ao remover pagamento:', erro);
+                    alert('Erro ao remover o pagamento.');
+                }
+            }
+        });
+
+        
+    </script>
+</body>
+</html>

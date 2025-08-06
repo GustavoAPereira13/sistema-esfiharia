@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Funcionários</title>
+    <link rel="stylesheet" href="cadastroDeFuncionario.css">
+</head>
+<body>
+    <div class="page-container">
+        <div class="left-section">
+            <h1>Cadastro de Funcionários</h1>
+
+            <div class="input-group">
+                <label for="nome">Nome:</label>
+                <input type="text" id="nome" name="nome">
+            </div>
+            <div class="input-group">
+                <label for="cpf">CPF:</label>
+                <input type="text" id="cpf" name="cpf">
+            </div>
+            <div class="input-group">
+                <label for="funcao">Função:</label>
+                <input type="text" id="funcao" name="funcao">
+            </div>
+            <div class="input-group">
+                <label for="salario">Salário:</label>
+                <input type="text" id="salario" name="salario">
+            </div>
+        </div>
+
+        <div class="right-section">
+            <div class="order-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>CPF</th>
+                            <th>Função</th>
+                            <th>Salário</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Linhas dinâmicas -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-section">
+        <div class="button-container">
+            <button class="button">Inserir</button>
+            <button class="button">Remover</button>
+            <button class="button">Editar</button>
+            <a href="../INICIO/pg-inicial.html" class="button">Finalizar</a>
+        </div>
+
+        <!-- Imagem de decoração abaixo dos botões -->
+        <div class="decoration-image">
+            <img src="Funcionarios.png" alt="Decoração Funcionários">
+        </div>
+    </div>
+
+    <script src="Cadastro Funcionario.js"></script>
+</body>
+</html>

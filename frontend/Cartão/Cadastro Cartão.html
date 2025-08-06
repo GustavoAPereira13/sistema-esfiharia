@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Cartão</title>
+    <link rel="stylesheet" href="cartão.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Cadastro de cartão</h1>
+
+        <div class="form-section">
+            <div class="inputs">
+                <label for="numero_cartao">Número do cartão:</label>
+                <input type="text" id="numero_cartao">
+
+                <div class="inline-inputs">
+                    <div>
+                        <label for="cvv">CVV:</label>
+                        <input type="text" id="cvv">
+                    </div>
+                    <div>
+                        <label for="validade">Validade:</label>
+                        <input type="text" id="validade">
+                    </div>
+                </div>
+
+                <label for="nome_cartao">Nome no cartão:</label>
+                <input type="text" id="nome_cartao">
+            </div>
+
+            <div class="table-section">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Número do cartão</th>
+                            <th>CVV</th>
+                            <th>Validade</th>
+                            <th>Nome no cartão</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartoes-tbody">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-image">
+            <img src="https://marketplace.canva.com/FHnWg/MAF2G1FHnWg/1/tl/canva-credit-card-business-icon-illustrative-MAF2G1FHnWg.png"
+                 alt="Ícone de negócios de cartão de crédito ilustrativo"
+                 style="max-width: 100%; height: auto;">
+        </div>
+
+        <div class="buttons">
+            <button onclick="adicionarCartao()">INSERIR</button>
+            <button onclick="removerCartao()">REMOVER</button>
+            <button onclick="editarCartao()">EDITAR</button>
+            <button onclick="cancelarEdicaoCartao()">Cancelar</button>
+            <a href="../Cadastro de Funcionário/Cadastro Funcionario.html" class="button">Avançar</a>
+        </div>
+    </div>
+    <script>
+        // Seleciona os elementos
+        const numeroInput = document.getElementById('numero_cartao');
+        const cvvInput = document.getElementById('cvv');
+        const validadeInput = document.getElementById('validade');
+        const nomeInput = document.getElementById('nome_cartao');
+        const tabelaCartoesBody = document.getElementById('cartoes-tbody');
+
+        let linhaSelecionadaCartao = null;
+        let cartaoIdSelecionado = null;
+
+        // Função para limpar os campos
+        function limparCamposCartao() {
+            numeroInput.value = "";
+            cvvInput.value = "";
+            validadeInput.value = "";
+            nomeInput.value = "";
+            linhaSelecionadaCartao = null;
+            cartaoIdSelecionado = null;
+            document.querySelectorAll('#cartoes-tbody tr').forEach(row => row.classList.remove('selecionado'));
+        }
+
+        // Carregar cartões do backend
+        async function carregarCartoes() {
+            try {
+                const resposta = await fetch('http://localhost:3000/cartoes');
+                if (!resposta.ok) {
+                    console.error('Erro ao buscar cartões:', resposta.status);
+                    return;
+                }
+                const data = await resposta.json();
+                atualizarTabelaCartoes(data);
+            } catch (erro) {
+                console.error('Erro ao buscar cartões:', erro);
+            }
+        }
+
+        // Atualizar a tabela de cartões no HTML
+        function atualizarTabelaCartoes(cartoes) {
+            tabelaCartoesBody.innerHTML = '';
+            cartoes.forEach(cartao => {
+                const novaLinha = tabelaCartoesBody.insertRow();
+                novaLinha.dataset.id = cartao.id;
+                novaLinha.insertCell(0).innerText = cartao.numero_cartao;
+                novaLinha.insertCell(1).innerText = cartao.cvv;
+                novaLinha.insertCell(2).innerText = cartao.validade;
+                novaLinha.insertCell(3).innerText = cartao.nome_cartao;
+                novaLinha.addEventListener('click', () => selecionarLinhaCartao(novaLinha, cartao.id));
+            });
+        }
+
+        // Selecionar linha do cartão
+        function selecionarLinhaCartao(linha, id) {
+            if (linhaSelecionadaCartao) {
+                linhaSelecionadaCartao.classList.remove('selecionado');
+            }
+            linhaSelecionadaCartao = linha;
+            linhaSelecionadaCartao.classList.add('selecionado');
+            cartaoIdSelecionado = id;
+
+            numeroInput.value = linha.cells[0].innerText;
+            cvvInput.value = linha.cells[1].innerText;
+            validadeInput.value = linha.cells[2].innerText;
+            nomeInput.value = linha.cells[3].innerText;
+        }
+
+        // Adicionar/Editar cartão
+        async function adicionarCartao() {
+            const numero_cartao = numeroInput.value.trim();
+            const cvv = cvvInput.value.trim();
+            let validade = validadeInput.value.trim();
+            const nome_cartao = nomeInput.value.trim();
+
+            if (!numero_cartao || !cvv || !validade || !nome_cartao) {
+                alert("Preencha todos os campos!");
+                return;
+            }
+
+            // Tenta formatar a validade para ANO-MES-DIA (assumindo MM/AAAA)
+            const partesValidade = validade.split('/');
+            if (partesValidade.length === 2 && partesValidade[0].length === 2 && partesValidade[1].length === 4) {
+                const mes = partesValidade[0];
+                const ano = partesValidade[1];
+                validade = `${ano}-${mes}-01`; // Usando o primeiro dia do mês
+            } else if (validade.length === 4 && !isNaN(validade)) {
+                // Se for apenas o ano, podemos usar o início do ano
+                validade = `${validade}-01-01`;
+            }
+            // Se o formato não corresponder, a string original será enviada
+
+            const payload = { numero_cartao, cvv, validade, nome_cartao };
+            const method = cartaoIdSelecionado ? 'PUT' : 'POST';
+            const url = cartaoIdSelecionado ? `http://localhost:3000/cartoes/${cartaoIdSelecionado}` : 'http://localhost:3000/cartoes';
+            const mensagemSucesso = cartaoIdSelecionado ? 'atualizado' : 'adicionado';
+            const mensagemErro = cartaoIdSelecionado ? 'atualizar' : 'adicionar';
+
+            try {
+                const resposta = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload),
+                });
+
+                if (!resposta.ok) {
+                    const erroDetalhes = await resposta.json();
+                    alert(`Erro ao ${mensagemErro} cartão: ${resposta.status} - ${erroDetalhes.message || 'Detalhes não disponíveis'}`);
+                    return;
+                }
+
+                await carregarCartoes();
+                limparCamposCartao();
+                alert(`Cartão ${mensagemSucesso} com sucesso!`);
+                console.log('Função adicionarCartao concluída com método:', method);
+
+                // Resetar o ID selecionado após uma edição bem-sucedida
+                if (method === 'PUT') {
+                    cartaoIdSelecionado = null;
+                }
+
+            } catch (erro) {
+                console.error(`Erro ao ${mensagemErro} cartão:`, erro);
+                alert(`Erro ao ${mensagemErro} cartão.`);
+            }
+        }
+
+        // Remover cartão
+        async function removerCartao() {
+            if (!cartaoIdSelecionado) {
+                alert("Selecione um cartão para remover.");
+                return;
+            }
+
+            if (confirm("Tem certeza que deseja remover este cartão?")) {
+                try {
+                    const resposta = await fetch(`http://localhost:3000/cartoes/${cartaoIdSelecionado}`, {
+                        method: 'DELETE',
+                    });
+
+                    if (!resposta.ok) {
+                        const erroDetalhes = await resposta.json();
+                        alert(`Erro ao remover cartão: ${resposta.status} - ${erroDetalhes.message || 'Detalhes não disponíveis'}`);
+                        return;
+                    }
+
+                    await carregarCartoes();
+                    limparCamposCartao();
+                    alert("Cartão removido com sucesso!");
+
+                } catch (erro) {
+                    console.error("Erro ao remover cartão:", erro);
+                    alert("Erro ao remover o cartão.");
+                }
+            }
+        }
+
+        // Editar cartão (preenche o formulário)
+        function editarCartao() {
+            if (!linhaSelecionadaCartao) {
+                alert("Selecione um cartão para editar.");
+            }
+            // A seleção da linha já preenche os campos
+        }
+
+        // Função para cancelar a edição
+        function cancelarEdicaoCartao() {
+            limparCamposCartao();
+        }
+
+        // Concluir edição (a lógica está no adicionarCartao)
+        function concluirEdicaoCartao() {
+            alert("A funcionalidade de 'Concluir' foi integrada ao botão 'INSERIR'.");
+        }
+
+        // Carregar cartões ao carregar a página
+        carregarCartoes();
+    </script>
+</body>
+</html>

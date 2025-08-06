@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos</title>
+    <link rel="stylesheet" href="pedidos.css">
+    
+
+</head>
+<body>
+    <div class="page-container">
+        <div class="left-section">
+            <h1>PEDIDO</h1>
+            <div class="input-group">
+                <label for="nome">Nome:</label>
+                <input type="text" id="nome" name="nome">
+            </div>
+            <div class="input-group">
+                <label for="sabor">Sabor:</label>
+                <input type="text" id="sabor" name="sabor">
+            </div>
+            <div class="input-group">
+                <label for="quantidade">Quantidade:</label>
+                <input type="text" id="quantidade" name="quantidade">
+            </div>
+        </div>
+        <div class="right-section">
+            <div class="order-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NOME</th>
+                            <th>SABOR</th>
+                            <th>QUANTIDADE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-section">
+        <div class="suggestions">
+            <h2>SUGESTÕES DA CASA:</h2>
+            <div class="suggestion-items">
+                <div class="suggestion-item">
+                    <img src="frango.png" alt="Frango Doido"> <span>FRANGO DOIDO</span>
+                </div>
+                <div class="suggestion-item">
+                    <img src="vaca.png" alt="Vaca Loca"> <span>VACA LOCA</span>
+                </div>
+                <div class="suggestion-item">
+                    <img src="vinho.png" alt="Vini Calabreso"> <span>VINI CALABRESO</span>
+                </div>
+                <div class="suggestion-item">
+                    <img src="queijo.png" alt="Queijin"> <span>QUEIJIN</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-container">
+            <button class="button inserir-pedido">INSERIR</button>
+            <button class="button remover-pedido">REMOVER</button>
+            <button class="button editar-pedido">EDITAR</button>
+            <a href="../Endereço/Endereço.html" class="button avancar-pedido">AVANÇAR</a>
+        </div>
+    </div>
+
+    <script>
+        const nomeInput = document.getElementById('nome');
+        const saborInput = document.getElementById('sabor');
+        const quantidadeInput = document.getElementById('quantidade');
+        const tabelaPedidosBody = document.querySelector('.order-table tbody');
+        const botaoInserir = document.querySelector('.button-container .inserir-pedido');
+        const botaoRemover = document.querySelector('.button-container .remover-pedido');
+        const botaoEditar = document.querySelector('.button-container .editar-pedido');
+        let linhaSelecionada = null;
+
+        // Função para buscar e exibir os pedidos
+        async function carregarPedidos() {
+            try {
+                const resposta = await fetch('http://localhost:3000/pedidos');
+                if (!resposta.ok) {
+                    console.error('Erro ao buscar pedidos:', resposta.status);
+                    return;
+                }
+                const pedidos = await resposta.json();
+                tabelaPedidosBody.innerHTML = ''; // Limpa a tabela
+                pedidos.forEach(pedido => {
+                    adicionarLinhaNaTabela(pedido);
+                });
+            } catch (erro) {
+                console.error('Erro ao buscar pedidos:', erro);
+            }
+        }
+
+        function adicionarLinhaNaTabela(pedido) {
+            const novaLinha = tabelaPedidosBody.insertRow();
+            novaLinha.dataset.id = pedido.id;
+            novaLinha.innerHTML = `
+                <td>${pedido.nome_cliente || ''}</td>
+                <td>${pedido.sabor || ''}</td>
+                <td>${pedido.quantidade || ''}</td>
+            `;
+            novaLinha.addEventListener('click', () => selecionarLinha(novaLinha, pedido));
+        }
+
+        function selecionarLinha(linha, pedido) {
+            if (linhaSelecionada) {
+                linhaSelecionada.classList.remove('selecionada');
+            }
+            linha.classList.add('selecionada');
+            linhaSelecionada = linha;
+            nomeInput.value = pedido.nome_cliente || '';
+            saborInput.value = pedido.sabor || '';
+            quantidadeInput.value = pedido.quantidade || '';
+        }
+
+        // Carregar pedidos ao carregar a página
+        carregarPedidos();
+
+        // Adicionar um pedido
+        botaoInserir.addEventListener('click', async () => {
+            const nome = nomeInput.value.trim();
+            const sabor = saborInput.value.trim();
+            const quantidade = quantidadeInput.value.trim();
+
+            if (!nome || !sabor || !quantidade) {
+                alert('Por favor, preencha todos os campos.');
+                return;
+            }
+
+            try {
+                const resposta = await fetch('http://localhost:3000/pedidos', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ nome_cliente: nome, sabor, quantidade: parseInt(quantidade) }),
+                });
+
+                if (!resposta.ok) {
+                    const erroDetalhes = await resposta.json();
+                    alert(`Erro ao adicionar pedido: ${resposta.status} - ${erroDetalhes.message || 'Detalhes não disponíveis'}`);
+                    return;
+                }
+
+                const novoPedido = await resposta.json();
+                adicionarLinhaNaTabela(novoPedido);
+                nomeInput.value = '';
+                saborInput.value = '';
+                quantidadeInput.value = '';
+
+            } catch (erro) {
+                console.error('Erro ao adicionar pedido:', erro);
+                alert('Erro ao adicionar pedido.');
+            }
+        });
+
+        // Remover um pedido
+        botaoRemover.addEventListener('click', async () => {
+            if (!linhaSelecionada) {
+                alert('Selecione um pedido para remover.');
+                return;
+            }
+
+            const idParaRemover = linhaSelecionada.dataset.id;
+
+            try {
+                const resposta = await fetch(`http://localhost:3000/pedidos/${idParaRemover}`, {
+                    method: 'DELETE',
+                });
+
+                if (!resposta.ok) {
+                    alert('Erro ao remover o pedido.');
+                    return;
+                }
+
+                linhaSelecionada.remove();
+                linhaSelecionada = null;
+                nomeInput.value = '';
+                saborInput.value = '';
+                quantidadeInput.value = '';
+
+            } catch (erro) {
+                console.error('Erro ao remover pedido:', erro);
+                alert('Erro ao remover o pedido.');
+            }
+        });
+
+        // Editar um pedido
+        botaoEditar.addEventListener('click', async () => {
+            if (!linhaSelecionada) {
+                alert('Selecione um pedido para editar.');
+                return;
+            }
+
+            const idParaEditar = linhaSelecionada.dataset.id;
+            const nome = nomeInput.value.trim();
+            const sabor = saborInput.value.trim();
+            const quantidade = quantidadeInput.value.trim();
+
+            if (!nome || !sabor || !quantidade) {
+                alert('Por favor, preencha todos os campos para editar.');
+                return;
+            }
+
+            try {
+                const resposta = await fetch(`http://localhost:3000/pedidos/${idParaEditar}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ nome_cliente: nome, sabor, quantidade: parseInt(quantidade) }),
+                });
+
+                if (!resposta.ok) {
+                    const erroDetalhes = await resposta.json();
+                    alert(`Erro ao editar pedido: ${resposta.status} - ${erroDetalhes.message || 'Detalhes não disponíveis'}`);
+                    return;
+                }
+
+                const pedidoAtualizado = await resposta.json();
+                linhaSelecionada.cells[0].textContent = nome;
+                linhaSelecionada.cells[1].textContent = sabor;
+                linhaSelecionada.cells[2].textContent = quantidade;
+                linhaSelecionada.classList.remove('selecionada');
+                linhaSelecionada = null;
+                nomeInput.value = '';
+                saborInput.value = '';
+                quantidadeInput.value = '';
+
+            } catch (erro) {
+                console.error('Erro ao editar pedido:', erro);
+                alert('Erro ao editar o pedido.');
+            }
+        });
+    </script>
+</body>
+</html>

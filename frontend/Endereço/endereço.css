@@ -1,0 +1,150 @@
+@font-face {
+    font-family: 'Tan Pearl';
+    src: url('TanPearl-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: '29LT Riwaya Informal';
+    src: url('29LT Riwaya Informal Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+body {
+    background-color: #d6d0b7;
+    font-family: '29LT Riwaya Informal', sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.page-container {
+    display: flex;
+    justify-content: space-between;
+    padding: 30px;
+    margin: 20px;
+    background-color: #d6d0b7;
+    flex-grow: 1;
+    align-items: flex-start; /* Alinhar os itens no topo */
+}
+
+.left-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: auto; /* Ajustar largura ao conteúdo */
+    margin-right: 20px; /* Espaçamento da seção da direita */
+}
+
+h1 {
+    font-family: 'Tan Pearl', serif;
+    font-size: 5em;
+    color: #2f1a1a;
+    margin-bottom: 40px;
+}
+
+#endereco-form {
+    /* Estilos para o formulário */
+    margin-bottom: 20px; /* Espaçamento abaixo do formulário */
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.input-group label {
+    min-width: 110px;
+    font-size: 20px;
+    color: #2f1a1a;
+    margin-right: 10px;
+}
+
+.input-group input[type="text"] {
+    padding: 10px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1em;
+    flex-grow: 1;
+    background-color: white;
+}
+
+.input-group img {
+    margin-top: 40px;
+}
+
+.right-section {
+    width: 50%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+}
+
+.order-table {
+    width: 100%;
+    max-width: 600px;
+}
+
+.order-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.order-table th,
+.order-table td {
+    border: 2px solid #000000;
+    padding: 20px;
+    text-align: center;
+    font-size: 1.1em;
+    color: #2f1a1a;
+}
+
+.order-table th {
+    background-color: #d6d0b7;
+    font-style: italic;
+}
+
+.bottom-section {
+    padding: 30px;
+    display: flex;
+    justify-content: center;
+    background-color: #d6d0b7;
+    width: 100%; /* Ocupar a largura total */
+}
+
+.button-container {
+    display: flex;
+    gap: 55px;
+    justify-content: center;
+    width: auto; /* Ajustar largura ao conteúdo */
+    align-items: center; /* Alinhar verticalmente */
+}
+
+.form-buttons {
+    display: flex;
+    align-items: center;
+    gap: 20px; /* Espaçamento entre o formulário e o botão Inserir */
+    margin-top: 20px; /* Ajustar a margem superior para alinhar */
+}
+
+.button {
+    background-color: #e49d23;
+    color: white;
+    border: none;
+    padding: 12px 35px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s ease;
+    font-family: '29LT Riwaya Informal', sans-serif;
+}
+
+.button:hover {
+    background-color: #d18b12;
+}

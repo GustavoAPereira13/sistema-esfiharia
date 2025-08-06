@@ -1,0 +1,83 @@
+body {
+    background-color: #d9d1ae;
+    font-family: 'Georgia', serif;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+h1 {
+    font-size: 48px;
+    margin-bottom: 30px;
+    /* Não centralizado */
+}
+
+.form-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+label {
+    font-size: 18px;
+}
+
+input[type="text"] {
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: none;
+    width: 220px;
+}
+
+.inline-inputs {
+    display: flex;
+    gap: 20px;
+}
+
+.table-section table {
+    border-collapse: collapse;
+    width: 420px;
+}
+
+.table-section th, .table-section td {
+    border: 1px solid black;
+    padding: 10px;
+    text-align: center;
+}
+
+.card-image img {
+    width: 100px;
+    margin: 20px 0;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center; /* Centraliza os botões */
+    gap: 50px; /* Aumenta o espaçamento entre eles */
+    margin-top: 40px;
+}
+
+.buttons > * { /* Aplica estilos tanto a botões quanto a links */
+    background-color: #e19c22;
+    color: black;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 30px;
+    font-size: 16px;
+    cursor: pointer;
+    text-decoration: none; /* Para links */
+}
+
+.buttons > *:hover {
+    background-color: #d08c1f;
+}

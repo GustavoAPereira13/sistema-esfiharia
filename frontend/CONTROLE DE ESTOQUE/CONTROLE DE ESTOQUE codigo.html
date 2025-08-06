@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Controle de Estoque - Esfiharia Delícia</title>
+    <style>
+        /* Estilos CSS (os mesmos de antes) */
+        @font-face {
+            font-family: 'Tan Pearl';
+            src: url('TanPearl-Regular.ttf') format('truetype');
+        }
+
+        @font-face {
+            font-family: '29LT Riwaya Informal';
+            src: url('29LT Riwaya Informal Regular.ttf') format('truetype');
+        }
+
+        body {
+            background-color: #d6d0b7;
+            font-family: '29LT Riwaya Informal', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .page-container {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            background-color: #d6d0b7;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px;
+            flex-grow: 1;
+        }
+
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-right: 10px;
+            flex: 1 1 300px;
+        }
+
+        h1 {
+            font-family: 'Tan Pearl';
+            font-size: 4em;
+            color: #000000;
+            margin-bottom: 30px;
+        }
+
+        #form-produto {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 300px;
+            margin-top: 110px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 70px;
+        }
+
+        .input-group label {
+            width: 100px;
+            font-size: 28px;
+            color: #000;
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            font-size: 1em;
+            flex-grow: 1;
+        }
+
+        .right-section {
+            flex: 2 1 500px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .order-table {
+            width: 100%;
+        }
+
+        .order-table table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #d6d0b7;
+        }
+
+        .order-table th,
+        .order-table td {
+            border: 2px solid #000000;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .order-table th {
+            background-color: #d6d0b7;
+            font-weight: bold;
+        }
+
+        .order-table tbody tr.selected {
+            background-color: #f7e0b5;
+            border: 2px solid #e49d23;
+        }
+
+        .bottom-section {
+            background-color: #d6d0b7;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 0 20px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 120px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            background-color: #e49d23;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 2em;
+            transition: background-color 0.3s ease;
+        }
+
+        .button:hover {
+            background-color: #d18b12;
+        }
+
+        @media (max-width: 768px) {
+            .page-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .right-section {
+                justify-content: center;
+            }
+
+            .bottom-section {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .button {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .input-group {
+                gap: 2px;
+                margin-bottom: 15px;
+            }
+
+            .input-group label {
+                margin-bottom: 0;
+                font-size: 18px;
+                color: #000;
+            }
+
+            .input-group input,
+            .input-group select {
+                padding: 10px;
+                border: 1px solid #ccc;
+                border-radius: 25px;
+                font-size: 1em;
+                flex-grow: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="left-section">
+            <h1>CONTROLE DE ESTOQUE</h1>
+            <form id="form-produto">
+                <div class="input-group">
+                    <label for="produto">Produto:</label>
+                    <input type="text" id="produto" required />
+                </div>
+                <div class="input-group">
+                    <label for="quantidade">Quantidade:</label>
+                    <input type="number" id="quantidade" required />
+                </div>
+                <div class="input-group">
+                    <label for="validade">Validade:</label>
+                    <input type="date" id="validade" required />
+                </div>
+                <div class="input-group">
+                    <label for="tipo">Tipo:</label>
+                    <select id="tipo">
+                        <option value="Salgada">Salgada</option>
+                        <option value="Doce">Doce</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div class="right-section">
+            <div class="order-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Quantidade</th>
+                            <th>Validade</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="estoque">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-section">
+        <button class="button" onclick="inserirProduto()">INSERIR</button>
+        <button class="button" onclick="editarProduto()">EDITAR</button>
+        <button class="button" onclick="removerProduto()">REMOVER</button>
+        <a href="../Cartão/Cadastro Cartão.html" class="button AVANÇAR">AVANÇAR</a>
+            
+        
+    </div>
+
+    <script>
+        let selectedRow = null;
+        let itemParaEditarId = null;
+
+        async function inserirProduto() {
+            const produto = document.getElementById("produto").value.trim();
+            const quantidade = parseInt(document.getElementById("quantidade").value);
+            const validade = document.getElementById("validade").value;
+            const tipo = document.getElementById("tipo").value;
+
+            if (produto && !isNaN(quantidade) && validade) {
+                const payload = { produto, quantidade, validade, tipo };
+                const method = itemParaEditarId ? 'PUT' : 'POST';
+                const url = itemParaEditarId ? `http://localhost:3000/estoque/${itemParaEditarId}` : 'http://localhost:3000/estoque';
+                const mensagemSucesso = method === 'PUT' ? 'editado' : 'adicionado';
+                const mensagemErro = method === 'PUT' ? 'editar' : 'adicionar';
+
+                try {
+                    const resposta = await fetch(url, {
+                        method: method,
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload),
+                    });
+
+                    if (!resposta.ok) {
+                        const erroDetalhes = await resposta.json();
+                        alert(`Erro ao ${mensagemErro} item: ${resposta.status} - ${erroDetalhes.message || 'Detalhes não disponíveis'}`);
+                        return;
+                    }
+
+                    await carregarEstoque();
+                    document.getElementById("form-produto").reset();
+                    itemParaEditarId = null;
+                    if (selectedRow) {
+                        selectedRow.classList.remove("selected");
+                        selectedRow = null;
+                    }
+                    alert(`Item ${mensagemSucesso} com sucesso.`);
+
+                } catch (erro) {
+                    console.error(`Erro ao ${mensagemErro} item:`, erro);
+                    alert(`Erro ao ${mensagemErro} item.`);
+                }
+            } else {
+                alert("Por favor, preencha todos os campos corretamente.");
+            }
+        }
+
+        async function carregarEstoque() {
+            try {
+                const resposta = await fetch('http://localhost:3000/estoque');
+                if (!resposta.ok) {
+                    console.error('Erro ao buscar estoque:', resposta.status);
+                    return;
+                }
+                const data = await resposta.json();
+                atualizarTabela(data);
+            } catch (erro) {
+                console.error('Erro ao buscar estoque:', erro);
+            }
+        }
+
+        function atualizarTabela(estoqueItens) {
+            const tabela = document.getElementById("estoque");
+            tabela.innerHTML = '';
+            estoqueItens.forEach(item => {
+                const novaLinha = tabela.insertRow();
+                novaLinha.dataset.id = item.id;
+                novaLinha.onclick = () => selecionarProdutoParaEdicao(novaLinha);
+                novaLinha.insertCell(0).innerText = item.produto;
+                novaLinha.insertCell(1).innerText = item.quantidade;
+                novaLinha.insertCell(2).innerText = formatarData(item.validade);
+                novaLinha.insertCell(3).innerText = item.tipo;
+            });
+        }
+
+        function formatarData(dataString) {
+            if (!dataString) return '';
+            const data = new Date(dataString);
+            const dia = String(data.getDate()).padStart(2, '0');
+            const mes = String(data.getMonth() + 1).padStart(2, '0');
+            const ano = data.getFullYear();
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        function formatarDataParaInput(dataString) {
+            if (!dataString) return '';
+            return dataString.split('T')[0];
+        }
+
+        function selecionarProdutoParaEdicao(linha) {
+            if (selectedRow) {
+                selectedRow.classList.remove("selected");
+            }
+            linha.classList.add("selected");
+            selectedRow = linha;
+            itemParaEditarId = linha.dataset.id;
+            document.getElementById("produto").value = linha.cells[0].innerText;
+            document.getElementById("quantidade").value = linha.cells[1].innerText;
+            const dataOriginal = linha.cells[2].innerText.split('/').reverse().join('-');
+            document.getElementById("validade").value = dataOriginal;
+            document.getElementById("tipo").value = linha.cells[3].innerText;
+        }
+
+        async function editarProduto() {
+            if (!selectedRow) {
+                alert("Por favor, selecione um produto na tabela para editar.");
+                return;
+            }
+            // A ação de edição é feita ao clicar em "INSERIR" após selecionar uma linha.
+            // Esta função 'editarProduto' serve principalmente para garantir que algo esteja selecionado.
+        }
+
+        async function removerProduto() {
+            if (!selectedRow) {
+                alert('Por favor, selecione um item para remover.');
+                return;
+            }
+
+            const idParaRemover = selectedRow.dataset.id;
+
+            try {
+                const resposta = await fetch(`http://localhost:3000/estoque/${idParaRemover}`, {
+                    method: 'DELETE',
+                });
+
+                if (!resposta.ok) {
+                    const erroDetalhes = await resposta.json();
+                    alert(`Erro ao remover item: ${resposta.status} - ${erroDetalhes.message || 'Detalhes não disponíveis'}`);
+                    return;
+                }
+
+                await carregarEstoque();
+                selectedRow = null;
+                alert('Item removido com sucesso.');
+
+            } catch (erro) {
+                console.error('Erro ao remover item:', erro);
+                alert('Erro ao remover o item.');
+            }
+        }
+
+        function avancarPagina() {
+            alert("Avançar para a próxima etapa (funcionalidade a ser definida).");
+        }
+
+        // Carregar o estoque ao carregar a página
+        carregarEstoque();
+    </script>
+</body>
+</html>
